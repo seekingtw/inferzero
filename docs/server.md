@@ -385,6 +385,27 @@ Several GPUs and GPU tuning:
 .\bench\gpu_sweep.ps1 -Model model.gguf                      # every setting, tile and drafting mode swept on this GPU
 ```
 
+### Standard-v1 protocol benchmark (optional)
+
+`bench\standard_v1_inferzero.py` runs the frozen 22-request Strata standard-v1 suite (1 warmup, 9 performance,
+12 sanity) against a running server through the OpenAI-compatible HTTP API and writes a `strata-standard-benchmark`
+schema v1 folder (`outputs.jsonl`, `results.json`, `engine.log`, `provenance\`). The fixtures are not vendored:
+point `--fixtures` at Strata's `terminal\bench\prompts\standard-v1` bundle (or set
+`INFERZERO_STANDARD_V1_FIXTURES`); by default a sibling `Strata-main` / `strata` checkout next to this repository
+is looked for. `bench\standard_v1_quick.py` runs only the warmup and one short / 4k / 16k probe (~75 s) for tuning.
+Both need Python 3 only (standard library) and are not part of `serverz.exe` / `runz.exe`.
+
+```powershell
+python bench\standard_v1_inferzero.py --out out\standard-v1 --variant fast-mtp `
+  --engine-version "inferzero 2026.12.21.02-0894f857" --chat-template <chat_template.jinja>
+python bench\standard_v1_quick.py --out out\quick.json
+```
+
+`--bench-pp` on `runz` measures the bare engine; the standard-v1 script measures the HTTP server path (sampling
+payload, chat template, SSE timings) plus the 12 sanity/quality checks, so results can be compared with a Strata
+`strata-standard-benchmark` report. A `--fast --mtp` launch and its `ARC_*` environment are passed through the
+server, not the script.
+
 What to run on a discrete Arc card (B580 / B570 / Pro B50 / B60 / B65 / B70, A770 / A750 / A580 / A380, a Data
 Center GPU Max): [docs/xe2-tuning.md](xe2-tuning.md).
 
